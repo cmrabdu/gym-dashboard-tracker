@@ -1,6 +1,8 @@
 # ── Données personnelles (non publiées) ────────────────────────────────────
 sessions/
+plans/
 rapport_historique.md
+profil.md
 data/exercises_data.js
 
 # ── Système ────────────────────────────────────────────────────────────────
