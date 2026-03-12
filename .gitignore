@@ -1,0 +1,13 @@
+# ── Données personnelles (non publiées) ────────────────────────────────────
+sessions/
+rapport_historique.md
+data/exercises_data.js
+
+# ── Système ────────────────────────────────────────────────────────────────
+.DS_Store
+Thumbs.db
+
+# ── Éditeurs ───────────────────────────────────────────────────────────────
+.vscode/settings.json
+*.swp
+*.swo
