@@ -3,7 +3,10 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Dashboard — Progression Gym</title>
+  <title>Gym Tracker — Dashboard</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap">
   <link rel="stylesheet" href="style.css">
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
   <script src="../data/exercises_data.js"></script>
@@ -273,30 +276,36 @@
           label: chartMode === 'e1rm' ? 'e1RM (kg)' : chartMode === 'weight' ? 'Charge max (kg)' : 'Volume',
           data,
           borderColor: color,
-          backgroundColor: color + '18',
+          backgroundColor: color + '12',
           borderWidth: 2.5,
-          pointBackgroundColor: color,
-          pointBorderColor: '#fff',
-          pointBorderWidth: 1.5,
-          pointRadius: 4,
+          pointBackgroundColor: '#fff',
+          pointBorderColor: color,
+          pointBorderWidth: 2,
+          pointRadius: 4.5,
           pointHoverRadius: 7,
+          pointHoverBackgroundColor: color,
+          pointHoverBorderColor: '#fff',
+          pointHoverBorderWidth: 2.5,
           fill: true,
-          tension: 0.35
+          tension: 0.4
         }]
       },
       options: {
         responsive: true,
         maintainAspectRatio: false,
+        interaction: { intersect: false, mode: 'index' },
         plugins: {
           legend: { display: false },
           tooltip: {
-            backgroundColor: '#fff',
-            borderColor: '#e2e2ea',
-            borderWidth: 1,
-            titleColor: '#1a1a2e',
-            bodyColor: '#6b7080',
-            padding: 10,
-            boxShadow: '0 4px 12px rgba(0,0,0,.1)',
+            backgroundColor: '#111827',
+            titleColor: '#f9fafb',
+            bodyColor: '#d1d5db',
+            borderColor: 'transparent',
+            padding: { top: 10, right: 14, bottom: 10, left: 14 },
+            cornerRadius: 8,
+            titleFont: { weight: '700', size: 12 },
+            bodyFont: { size: 12 },
+            displayColors: false,
             callbacks: {
               label: c => `${c.raw} ${unitLabel}`
             }
@@ -304,12 +313,13 @@
         },
         scales: {
           x: {
-            ticks: { color: '#9496a3', font: { size: 10 }, maxRotation: 45 },
-            grid:  { color: '#f0f0f6' }
+            ticks: { color: '#9ca3af', font: { size: 10, family: 'Inter' }, maxRotation: 45 },
+            grid:  { color: '#f0f1f6', drawBorder: false }
           },
           y: {
-            ticks: { color: '#9496a3', font: { size: 10 } },
-            grid:  { color: '#f0f0f6' }
+            ticks: { color: '#9ca3af', font: { size: 10, family: 'Inter' } },
+            grid:  { color: '#f0f1f6', drawBorder: false },
+            beginAtZero: false
           }
         }
       }
@@ -325,14 +335,14 @@
         const isBest = s.weight === best;
         const label  = `${s.weight} kg × ${s.reps}`;
         let html = `<span class="set-pill${isBest ? ' best' : ''}">${label}</span>`;
-        if (s.note) html += `<span class="note-text">${s.note}</span>`;
-        return `<div style="display:flex;align-items:center;gap:6px;margin-bottom:3px">${html}</div>`;
-      }).join('');
+        if (s.note) html += ` <span class="note-text">${s.note}</span>`;
+        return html;
+      }).join(' ');
       const vol = totalVolume(h.sets);
       return `<tr>
         <td>${formatDate(h.date)}</td>
         <td>${setsHtml}</td>
-        <td style="color:var(--text2)">${vol}</td>
+        <td class="vol-cell">${vol}</td>
       </tr>`;
     }).join('');
 
@@ -631,7 +641,7 @@
       const mo = weeks[i][0].month;
       let j = i + 1;
       while (j < weeks.length && weeks[j][0].month === mo) j++;
-      monthHtml += `<div style="width:${(j-i)*CELL_W}px;flex-shrink:0;font-size:.62rem;color:var(--text3);overflow:hidden;white-space:nowrap">${MO_NAMES[mo]}</div>`;
+      monthHtml += `<div class="heatmap-month-label" style="width:${(j-i)*CELL_W}px">${MO_NAMES[mo]}</div>`;
       i = j;
     }
 
@@ -643,27 +653,29 @@
     // Grid cells with intensity
     const gridHtml = weeks.map(week =>
       `<div class="heatmap-week">${week.map(day => {
-        if (day.outOfRange) return `<div class="heatmap-cell" style="background:transparent"></div>`;
+        if (day.outOfRange) return `<div class="heatmap-cell out"></div>`;
         const n = dateCounts[day.iso] || 0;
-        const cls = n === 0 ? '' : n === 1 ? ' hc-1' : ' hc-2';
+        const cls = n === 0 ? '' : n === 1 ? ' hc-1' : n === 2 ? ' hc-2' : ' hc-3';
         const label = n > 0 ? ` — ${n} séance${n>1?'s':''}` : '';
         return `<div class="heatmap-cell${cls}" title="${day.iso}${label}"></div>`;
       }).join('')}</div>`
     ).join('');
 
     return `
-      <div style="overflow-x:auto">
-        <div style="display:flex;margin-left:19px;margin-bottom:5px">${monthHtml}</div>
-        <div style="display:flex;align-items:flex-start">
+      <div class="heatmap-wrap">
+        <div class="heatmap-months">${monthHtml}</div>
+        <div class="heatmap-body">
           <div class="heatmap-days-col">${daysHtml}</div>
           <div class="heatmap-grid">${gridHtml}</div>
         </div>
         <div class="heatmap-legend">
-          <div class="heatmap-legend-cell" style="background:var(--surface3)"></div><span>0 séance</span>
+          <div class="heatmap-legend-cell" style="background:var(--surface3)"></div><span>0</span>
           <span class="heatmap-legend-sep">·</span>
-          <div class="heatmap-legend-cell" style="background:#86efac;border-color:#86efac"></div><span>1 séance</span>
+          <div class="heatmap-legend-cell" style="background:#86efac"></div><span>1</span>
           <span class="heatmap-legend-sep">·</span>
-          <div class="heatmap-legend-cell" style="background:#16a34a;border-color:#16a34a"></div><span>2+</span>
+          <div class="heatmap-legend-cell" style="background:#22c55e"></div><span>2</span>
+          <span class="heatmap-legend-sep">·</span>
+          <div class="heatmap-legend-cell" style="background:#15803d"></div><span>3+</span>
         </div>
       </div>`;
   }
@@ -677,7 +689,7 @@
     const more  = s.exercises.length > 4 ? ` <em>+${s.exercises.length - 4}</em>` : '';
     div.innerHTML = `
       <div class="session-card-header">
-        <span class="session-card-date">${formatDateLong(s.date)} &mdash; <span class="tag ${s.type}" style="vertical-align:middle">${s.type}</span></span>
+        <span class="session-card-date">${formatDateLong(s.date)} <span class="tag ${s.type}">${s.type}</span></span>
       </div>
       <div class="session-card-exos">${names}${more}</div>`;
     div.addEventListener('click', () => openSessionModal(s));
@@ -688,22 +700,22 @@
 
   function openSessionModal(s) {
     document.getElementById('session-modal-title').innerHTML =
-      `${formatDateLong(s.date)} <span class="tag ${s.type}" style="margin-left:8px;vertical-align:middle">${s.type}</span>`;
+      `${formatDateLong(s.date)} <span class="tag ${s.type}">${s.type}</span>`;
     const body = document.getElementById('session-modal-body');
     body.innerHTML = '';
     s.exercises.forEach(e => {
       const bestW = Math.max(...e.sets.map(x => x.weight));
       const setsHtml = e.sets.map(set => {
-        const note = set.note ? `<span class="note-text" style="margin-left:4px">${set.note}</span>` : '';
+        const note = set.note ? ` <span class="note-text">${set.note}</span>` : '';
         return `<span class="set-pill${set.weight === bestW ? ' best' : ''}">${set.weight} kg × ${set.reps}</span>${note}`;
       }).join('');
       const block = document.createElement('div');
       block.className = 'session-exo-block';
       block.innerHTML = `
         <div class="session-exo-name">
-          <span style="display:inline-block;width:10px;height:10px;border-radius:50%;background:${e.color};flex-shrink:0"></span>
+          <span class="exo-color-dot" style="background:${e.color}"></span>
           ${e.name}
-          <span style="font-size:.72rem;color:var(--text2);font-weight:400">${e.muscle}</span>
+          <span class="exo-muscle-label">${e.muscle}</span>
         </div>
         <div class="session-exo-sets">${setsHtml}</div>`;
       body.appendChild(block);
@@ -728,7 +740,7 @@
     const wrap     = document.getElementById('sessions-list-wrap');
     wrap.innerHTML = '';
     if (!filtered.length) {
-      wrap.innerHTML = '<div style="color:var(--text2);text-align:center;padding:40px">Aucune séance</div>';
+      wrap.innerHTML = '<div class="sessions-empty">Aucune séance</div>';
       return;
     }
     filtered.forEach((s, idx) => {
@@ -740,10 +752,10 @@
           `<span class="set-pill${set.weight === bestW ? ' best' : ''}">${set.weight} kg × ${set.reps}</span>`
         ).join('');
         return `<div class="session-exo-row">
-          <div style="font-size:.82rem;font-weight:600;margin-bottom:6px;display:flex;align-items:center;gap:7px">
-            <span style="display:inline-block;width:9px;height:9px;border-radius:50%;background:${e.color};flex-shrink:0"></span>
+          <div class="session-exo-row-name">
+            <span class="exo-color-dot" style="background:${e.color}"></span>
             ${e.name}
-            <span style="font-size:.7rem;color:var(--text3);font-weight:400">${e.muscle}</span>
+            <span class="exo-muscle-label">${e.muscle}</span>
           </div>
           <div class="session-exo-sets">${pills}</div>
         </div>`;
